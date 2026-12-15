@@ -1,0 +1,25 @@
+name: 로또 결과 알림
+on:
+  schedule:
+    - cron: "30 0 * * 0"   # 일요일 09:30 (한국). 09:00 자료 받기 뒤.
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "send=실제 발송, check=인증서·목록만 확인(안 보냄), force=마지막 회차로 실제 발송"
+        default: check
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python notify.py ${{ github.event.inputs.mode == 'check' && '--check' || github.event.inputs.mode == 'force' && '--force' || '' }}
+        env:
+          ALERT_URL: ${{ secrets.ALERT_URL }}
+          LIST_TOKEN: ${{ secrets.LIST_TOKEN }}
+          MTLS_CERT: ${{ secrets.MTLS_CERT }}
+          MTLS_KEY: ${{ secrets.MTLS_KEY }}
+          TEMPLATE_CODE: lotto-note-result

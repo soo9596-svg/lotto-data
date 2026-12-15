@@ -1,10 +1,12 @@
-name: 로또 당첨결과 받기
+name: 로또·연금복권 당첨결과 받기
 on:
   schedule:
-    - cron: "45 12 * * 6"   # 토요일 21:45 (한국)
+    - cron: "45 12 * * 6"   # 토요일 21:45 (한국) 로또
     - cron: "30 14 * * 6"   # 토요일 23:30 (한국)
     - cron: "0 0 * * 0"     # 일요일 09:00 (한국)
     - cron: "0 3 * * 1"     # 월요일 12:00 (한국) 늦게 올라올 때
+    - cron: "30 11 * * 4"   # 목요일 20:30 (한국) 연금복권
+    - cron: "0 0 * * 5"     # 금요일 09:00 (한국)
   workflow_dispatch:
 permissions:
   contents: write
@@ -17,6 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python fetch.py
+      - run: python pension.py
       - run: |
           git config user.name "lotto-bot"
           git config user.email "actions@users.noreply.github.com"
