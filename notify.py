@@ -98,7 +98,7 @@ def main():
         return
     with tempfile.TemporaryDirectory() as tmp:
         cf, kf = cert_files(tmp)
-        code = os.environ.get("TEMPLATE_CODE", "lotto-note-result")
+        code = os.environ.get("TEMPLATE_CODE", "lotto-research-result")
         for i in range(0, len(ctx), 2500):
             r = requests.post(SEND_API, json={"templateSetCode": code, "contextList": ctx[i:i + 2500]},
                               cert=(cf, kf), timeout=60)

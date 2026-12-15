@@ -22,4 +22,4 @@ jobs:
           LIST_TOKEN: ${{ secrets.LIST_TOKEN }}
           MTLS_CERT: ${{ secrets.MTLS_CERT }}
           MTLS_KEY: ${{ secrets.MTLS_KEY }}
-          TEMPLATE_CODE: lotto-note-result
+          TEMPLATE_CODE: lotto-research-result
