@@ -35,16 +35,16 @@ def rank(g, d):
 
 
 def result_text(games, d):
-    """알림 내용에 들어갈 짧은 말. 예: '3등 당첨', '5등 2게임', '아쉽게 낙첨', '당첨번호 확인'"""
+    """알림 내용 '제{round}회 내 번호는 {res}이에요.' 의 res. 예: '3등 당첨', '5등 2게임 당첨', '낙첨'. 번호가 없으면 None(안 보냄)"""
     if not games:
-        return "당첨번호 확인"
+        return None
     rs = [rank(g, d) for g in games]
     won = [r for r in rs if r]
     if not won:
-        return "아쉽게 낙첨"
+        return "낙첨"
     best = min(won)
     n = rs.count(best)
-    return "%s %d게임" % (RANK[best], n) if n > 1 else "%s 당첨" % RANK[best]
+    return "%s %d게임 당첨" % (RANK[best], n) if n > 1 else "%s 당첨" % RANK[best]
 
 
 def cert_files(d):
@@ -89,6 +89,8 @@ def main():
     ctx = []
     for p in people:
         res = result_text(p["games"], d)
+        if not res:
+            continue  # 그 회차에 저장한 번호가 없는 사람에게는 보내지 않는다
         ctx.append({"anonKey": p["anonKey"], "context": {"round": str(d[0]), "res": res}})
     tally = {}
     for c in ctx:
