@@ -25,6 +25,26 @@ FORCE = "--force" in sys.argv
 RANK = ["낙첨", "1등", "2등", "3등", "4등", "5등"]
 
 
+STATE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "state", "sent.json")
+
+
+def sent():
+    """마지막으로 알림을 보낸 회차. PC 예약과 GitHub 예비 예약이 겹쳐도 두 번 보내지 않는다."""
+    try:
+        return json.load(open(STATE, encoding="utf-8"))["last"]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+def mark(v):
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    json.dump({"last": v}, open(STATE, "w", encoding="utf-8"))
+
+
+def now_kst():
+    return dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)
+
+
 def rank(g, d):
     hit = len(set(g) & set(d[2]))
     if hit == 6:
@@ -81,6 +101,13 @@ def main():
         if not CHECK:
             sys.exit(1)  # 자료가 늦게 들어온 것. 자동 작업을 빨간불로 남겨 알게 한다
         return
+    if not FORCE and not DRY:
+        if sent() == d[0]:
+            print("제%d회는 이미 보냄" % d[0])
+            return
+        if not 8 <= now_kst().hour < 21:
+            print("보낼 시간(8~21시)이 아님", now_kst())
+            return
     r = requests.get(os.environ["ALERT_URL"].rstrip("/") + "/list?round=%d" % d[0],
                      headers={"Authorization": "Bearer " + os.environ["LIST_TOKEN"]}, timeout=30)
     r.raise_for_status()
@@ -96,7 +123,10 @@ def main():
     for c in ctx:
         tally[c["context"]["res"]] = tally.get(c["context"]["res"], 0) + 1
     print("  ", tally)
-    if DRY or not ctx:
+    if DRY:
+        return
+    if not ctx:
+        mark(d[0])
         return
     with tempfile.TemporaryDirectory() as tmp:
         cf, kf = cert_files(tmp)
@@ -108,8 +138,9 @@ def main():
             s = jj.get("success") or {}
             print("  보냄 HTTP", r.status_code, jj.get("resultType"), "메시지", s.get("msgCount"), "푸시", s.get("sentPushCount"),
                   (jj.get("error") or ""))
-            if r.status_code >= 400:
+            if r.status_code >= 400 or jj.get("resultType") != "SUCCESS":
                 sys.exit(1)
+            mark(d[0])  # 한 묶음이라도 나갔으면 다시 보내지 않는다
 
 
 if __name__ == "__main__":

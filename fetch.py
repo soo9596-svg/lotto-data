@@ -63,7 +63,8 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     out = {'updated': now.strftime('%Y-%m-%d %H:%M'), 'source': '동행복권 추첨결과', 'last': nums[-1], 'draws': draws}
     s = json.dumps(out, ensure_ascii=False, separators=(',', ':'))
-    if old and max(old) == nums[-1] and os.path.exists(OUT):
+    # 번호가 먼저 나오고 당첨금은 나중에 채워진다. 회차가 같아도 내용이 바뀌었으면 다시 쓴다.
+    if old and all(got[n] == old.get(n) for n in nums):
         print('새 회차 없음', nums[-1])
         return
     open(OUT, 'w', encoding='utf-8').write(s)
